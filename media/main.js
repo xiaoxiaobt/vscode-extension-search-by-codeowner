@@ -62,7 +62,9 @@
             filteredOwners = [...allOwners];
         }
         else {
-            filteredOwners = allOwners.filter(owner => owner.toLowerCase().includes(query));
+            filteredOwners = allOwners.filter(owner =>
+                owner.owner.toLowerCase().includes(query) ||
+                (owner.displayName || '').toLowerCase().includes(query));
         }
         updateDropdown();
         showDropdown();
@@ -200,15 +202,26 @@
         });
     }
 
-    function renderOwnerDropdownItem(owner, index) {
+    function renderOwnerDropdownItem(ownerInfo, index) {
         const optionId = `codeOwnerOption-${index}`;
+        const owner = ownerInfo.owner;
         const specialLabel = formatSpecialOwnerLabel(owner);
         if (specialLabel) {
             return `<div id="${optionId}" class="dropdown-item dropdown-item--special" role="option" aria-selected="false" data-owner="${escapeHtml(owner)}">${escapeHtml(specialLabel)}</div>`;
         }
         const teamInfo = parseTeamOwner(owner);
         if (!teamInfo) {
-            return `<div id="${optionId}" class="dropdown-item" role="option" aria-selected="false" data-owner="${escapeHtml(owner)}">${escapeHtml(owner)}</div>`;
+            const primaryLabel = owner.startsWith('@') ? owner.slice(1) : owner;
+            const displayName = ownerInfo.displayName || 'unknown';
+            return `<div id="${optionId}" class="dropdown-item dropdown-item--user" role="option" aria-selected="false" aria-label="${escapeHtml(primaryLabel)} (${escapeHtml(displayName)})" data-owner="${escapeHtml(owner)}">
+                <div class="dropdown-item-primary">${escapeHtml(primaryLabel)}</div>
+                <div class="dropdown-item-secondary">
+                    <svg class="user-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>
+                    </svg>
+                    <span class="dropdown-item-secondary-text">${escapeHtml(displayName)}</span>
+                </div>
+            </div>`;
         }
         return `<div id="${optionId}" class="dropdown-item dropdown-item--team" role="option" aria-selected="false" aria-label="${escapeHtml(owner)}" data-owner="${escapeHtml(owner)}">
             <div class="dropdown-item-primary">${escapeHtml(teamInfo.teamName)}</div>
@@ -343,9 +356,13 @@
             // Show the active file info section
             activeFileDisplay.classList.remove('hidden');
             // Create clickable owner badges
-            const ownerBadges = data.codeOwner.owners.map(owner =>
-                `<button type="button" class="code-owner-badge owned clickable" data-owner="${escapeHtml(owner)}" title="Click to apply ${escapeHtml(owner)} filters" aria-label="Apply filter for ${escapeHtml(owner)}">${escapeHtml(owner)}</button>`
-            ).join('');
+            const ownerBadges = data.codeOwner.owners.map(ownerInfo => {
+                const owner = ownerInfo.owner;
+                const label = ownerInfo.displayName
+                    ? `${owner} (${ownerInfo.displayName})`
+                    : owner;
+                return `<button type="button" class="code-owner-badge owned clickable" data-owner="${escapeHtml(owner)}" title="Click to apply ${escapeHtml(owner)} filters" aria-label="Apply filter for ${escapeHtml(label)}">${escapeHtml(label)}</button>`;
+            }).join('');
             fileCodeOwner.innerHTML = ownerBadges;
 
             // Add click handlers to the newly created badges
@@ -362,7 +379,7 @@
         filteredOwners = [...allOwners];
         // Add special virtual owners
         if (hasCodeOwnersFile) {
-            allOwners.unshift('Unowned', 'Owned by all');
+            allOwners.unshift({ owner: 'Unowned' }, { owner: 'Owned by all' });
             filteredOwners = [...allOwners];
         }
         updateDropdown();
