@@ -1,3 +1,7 @@
+import type {
+  CommitIdentityLookup,
+  CommitIdentityService,
+} from "./commitIdentityService";
 import type { ProfileCache } from "./profileCache";
 import type { PublicProfileProvider } from "./publicProfileProvider";
 import type { RepositoryService } from "./repositoryService";
@@ -18,6 +22,7 @@ export class ProfileEnrichmentService {
     private readonly cache: ProfileCache,
     private readonly repositoryService: RepositoryService,
     private readonly providers: readonly PublicProfileProvider[],
+    private readonly commitIdentityService: CommitIdentityService,
     private readonly concurrency = 3,
   ) {}
 
@@ -43,6 +48,10 @@ export class ProfileEnrichmentService {
     }
 
     const eligibleOwners = uniqueEligibleOwners(owners, provider);
+    if (eligibleOwners.length === 0) {
+      onUpdate(new Map());
+      return;
+    }
     const profiles = new Map<string, PublicProfile>();
     const missing: EligibleOwner[] = [];
 
@@ -55,7 +64,11 @@ export class ProfileEnrichmentService {
       }
     }
 
-    publishProfiles(profiles, eligibleOwners, onUpdate);
+    publishProfiles(profiles, eligibleOwners, emptyCommitIdentities, onUpdate);
+    const commitIdentities = await this.commitIdentityService.load(
+      repository.rootPath,
+    );
+    publishProfiles(profiles, eligibleOwners, commitIdentities, onUpdate);
 
     let nextIndex = 0;
     let rateLimited = false;
@@ -85,7 +98,7 @@ export class ProfileEnrichmentService {
           result.profile,
         );
         profiles.set(owner.normalizedUsername, result.profile);
-        publishProfiles(profiles, eligibleOwners, onUpdate);
+        publishProfiles(profiles, eligibleOwners, commitIdentities, onUpdate);
       }
     };
 
@@ -94,9 +107,14 @@ export class ProfileEnrichmentService {
   }
 }
 
+const emptyCommitIdentities: CommitIdentityLookup = {
+  getName: () => null,
+};
+
 function publishProfiles(
   profiles: ReadonlyMap<string, PublicProfile>,
   eligibleOwners: readonly EligibleOwner[],
+  commitIdentities: CommitIdentityLookup,
   onUpdate: ProfileUpdateHandler,
 ): void {
   const displayProfiles = new Map<string, PublicProfile>();
@@ -105,8 +123,15 @@ function publishProfiles(
     if (!profile) {
       continue;
     }
+    const commitName =
+      !profile.name && profile.email
+        ? commitIdentities.getName(profile.email)
+        : null;
+    const displayProfile = commitName
+      ? { ...profile, name: commitName }
+      : profile;
     for (const owner of eligibleOwner.owners) {
-      displayProfiles.set(owner, profile);
+      displayProfiles.set(owner, displayProfile);
     }
   }
   onUpdate(displayProfiles);
