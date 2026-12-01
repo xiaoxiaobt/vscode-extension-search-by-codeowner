@@ -257,25 +257,43 @@ export class CodeOwnerSearchProvider implements vscode.WebviewViewProvider {
                 <title>Search by Code Owner</title>
             </head>
             <body>
-                <div class="search-container">
+                <main class="search-container">
                     <div class="active-file-info">
-                        <div id="activeFileDisplay" class="file-display">
-                            <div class="file-label">Active File Owner(s)</div>
+                        <div id="activeFileDisplay" class="file-display" role="region" aria-labelledby="activeFileLabel">
+                            <div id="activeFileLabel" class="file-label">Active File Owner(s)</div>
                             <div id="fileCodeOwner" class="code-owner-badges"></div>
                         </div>
                     </div>
                     
                     <div class="search-inputs">
                         <div class="main-action">
-                            <h3>Code Owner File Filters</h3>
+                            <h1>Code Owner File Filters</h1>
                             <p>Apply include/exclude patterns to VSCode's native search based on code ownership:</p>
                             
                             <div class="code-owner-selector">
                                 <label for="codeOwnerInput">Select or Type Code Owner:</label>
                                 <div class="searchable-dropdown">
-                                    <input type="text" id="codeOwnerInput" class="code-owner-input" placeholder="Select or type code owner…" autocomplete="off">
-                                    <button id="dropdownToggle" class="dropdown-toggle" title="Show all code owners">▼</button>
-                                    <div id="codeOwnerDropdown" class="code-owner-dropdown hidden">
+                                    <input
+                                        type="text"
+                                        id="codeOwnerInput"
+                                        class="code-owner-input"
+                                        placeholder="Select or type code owner…"
+                                        autocomplete="off"
+                                        role="combobox"
+                                        aria-autocomplete="list"
+                                        aria-expanded="false"
+                                        aria-controls="codeOwnerDropdown"
+                                    >
+                                    <button
+                                        type="button"
+                                        id="dropdownToggle"
+                                        class="dropdown-toggle"
+                                        title="Show all code owners"
+                                        aria-label="Show all code owners"
+                                        aria-expanded="false"
+                                        aria-controls="codeOwnerDropdown"
+                                    ><span aria-hidden="true">▼</span></button>
+                                    <div id="codeOwnerDropdown" class="code-owner-dropdown hidden" role="listbox" aria-label="Code owners">
                                         <div class="dropdown-item loading">Loading…</div>
                                     </div>
                                 </div>
@@ -284,24 +302,25 @@ export class CodeOwnerSearchProvider implements vscode.WebviewViewProvider {
                             <div class="filter-options">
                                 <label class="toggle-container">
                                     <input type="checkbox" id="hideGitIgnore" checked>
-                                    <span class="toggle-slider"></span>
+                                    <span class="toggle-slider" aria-hidden="true"></span>
                                     <span class="toggle-label">Hide <code>.gitignore</code> ignored patterns</span>
                                 </label>
                             </div>
                             
-                            <button id="searchByOwnerBtn" class="search-button" title="Apply code owner filters to native search (preserves your search query)">
+                            <button type="button" id="searchByOwnerBtn" class="search-button" title="Apply code owner filters to native search (preserves your search query)">
                                 Apply Owner Filters
                             </button>
                         </div>
                     </div>
                     
                     <div class="reload-section">
-                        <button id="reloadCodeOwners" class="reload-button" title="Reload CODEOWNERS file">
+                        <button type="button" id="reloadCodeOwners" class="reload-button" title="Reload CODEOWNERS file">
                             Refresh CODEOWNERS
                         </button>
                     </div>
 
-                </div>
+                    <div id="statusLiveRegion" class="sr-only" aria-live="polite"></div>
+                </main>
                 
                 <script nonce="${nonce}" src="${scriptUri}"></script>
             </body>

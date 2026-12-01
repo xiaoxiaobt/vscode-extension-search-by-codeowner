@@ -14,6 +14,7 @@
 
     const reloadCodeOwnersBtn = document.getElementById('reloadCodeOwners');
     const hideGitIgnoreToggle = document.getElementById('hideGitIgnore');
+    const statusLiveRegion = document.getElementById('statusLiveRegion');
     // State
     let hasCodeOwnersFile = false;
     let allOwners = [];
@@ -133,42 +134,59 @@
         }
     }
     function navigateDropdown(items, direction) {
+        if (!items || items.length === 0)
+            return;
         const currentSelected = codeOwnerDropdown?.querySelector('.dropdown-item.selected');
         let currentIndex = -1;
         if (currentSelected) {
             currentIndex = Array.from(items).indexOf(currentSelected);
             currentSelected.classList.remove('selected');
+            currentSelected.setAttribute('aria-selected', 'false');
         }
         let newIndex = currentIndex + direction;
         if (newIndex < 0)
             newIndex = items.length - 1;
         if (newIndex >= items.length)
             newIndex = 0;
-        if (items[newIndex]) {
-            items[newIndex].classList.add('selected');
-            items[newIndex].scrollIntoView({ block: 'nearest' });
+        const nextItem = items[newIndex];
+        if (nextItem) {
+            nextItem.classList.add('selected');
+            nextItem.setAttribute('aria-selected', 'true');
+            if (nextItem.id) {
+                codeOwnerInput?.setAttribute('aria-activedescendant', nextItem.id);
+            }
+            nextItem.scrollIntoView({ block: 'nearest' });
         }
     }
     function showDropdown() {
         if (codeOwnerDropdown) {
             codeOwnerDropdown.classList.remove('hidden');
             isDropdownOpen = true;
+            codeOwnerInput?.setAttribute('aria-expanded', 'true');
+            dropdownToggle?.setAttribute('aria-expanded', 'true');
         }
     }
     function hideDropdown() {
         if (codeOwnerDropdown) {
             codeOwnerDropdown.classList.add('hidden');
             isDropdownOpen = false;
+            codeOwnerInput?.setAttribute('aria-expanded', 'false');
+            codeOwnerInput?.removeAttribute('aria-activedescendant');
+            dropdownToggle?.setAttribute('aria-expanded', 'false');
         }
     }
     function updateDropdown() {
         if (!codeOwnerDropdown)
             return;
+        codeOwnerInput?.removeAttribute('aria-activedescendant');
         if (filteredOwners.length === 0) {
             codeOwnerDropdown.innerHTML = '<div class="dropdown-item loading">No owners found</div>';
+            if (isDropdownOpen) {
+                announceStatus('No owners found');
+            }
             return;
         }
-        const html = filteredOwners.map(owner => renderOwnerDropdownItem(owner)).join('');
+        const html = filteredOwners.map((owner, index) => renderOwnerDropdownItem(owner, index)).join('');
         codeOwnerDropdown.innerHTML = html;
         // Add click handlers to items
         const items = codeOwnerDropdown.querySelectorAll('.dropdown-item');
@@ -182,16 +200,17 @@
         });
     }
 
-    function renderOwnerDropdownItem(owner) {
+    function renderOwnerDropdownItem(owner, index) {
+        const optionId = `codeOwnerOption-${index}`;
         const specialLabel = formatSpecialOwnerLabel(owner);
         if (specialLabel) {
-            return `<div class="dropdown-item dropdown-item--special" data-owner="${escapeHtml(owner)}">${escapeHtml(specialLabel)}</div>`;
+            return `<div id="${optionId}" class="dropdown-item dropdown-item--special" role="option" aria-selected="false" data-owner="${escapeHtml(owner)}">${escapeHtml(specialLabel)}</div>`;
         }
         const teamInfo = parseTeamOwner(owner);
         if (!teamInfo) {
-            return `<div class="dropdown-item" data-owner="${escapeHtml(owner)}">${escapeHtml(owner)}</div>`;
+            return `<div id="${optionId}" class="dropdown-item" role="option" aria-selected="false" data-owner="${escapeHtml(owner)}">${escapeHtml(owner)}</div>`;
         }
-        return `<div class="dropdown-item dropdown-item--team" data-owner="${escapeHtml(owner)}">
+        return `<div id="${optionId}" class="dropdown-item dropdown-item--team" role="option" aria-selected="false" aria-label="${escapeHtml(owner)}" data-owner="${escapeHtml(owner)}">
             <div class="dropdown-item-primary">${escapeHtml(teamInfo.teamName)}</div>
             <div class="dropdown-item-secondary">
                 <svg class="team-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -273,9 +292,14 @@
             type: 'getCodeOwners'
         });
     }
+    function announceStatus(message) {
+        if (statusLiveRegion) {
+            statusLiveRegion.textContent = message;
+        }
+    }
     function showError(message) {
         console.error('Code Owner Search:', message);
-        // You could also show a visual error message in the UI
+        announceStatus(message);
     }
 
     function onHideGitIgnoreToggle(event) {
@@ -320,7 +344,7 @@
             activeFileDisplay.classList.remove('hidden');
             // Create clickable owner badges
             const ownerBadges = data.codeOwner.owners.map(owner =>
-                `<button class="code-owner-badge owned clickable" data-owner="${escapeHtml(owner)}" title="Click to apply ${escapeHtml(owner)} filters">${escapeHtml(owner)}</button>`
+                `<button type="button" class="code-owner-badge owned clickable" data-owner="${escapeHtml(owner)}" title="Click to apply ${escapeHtml(owner)} filters" aria-label="Apply filter for ${escapeHtml(owner)}">${escapeHtml(owner)}</button>`
             ).join('');
             fileCodeOwner.innerHTML = ownerBadges;
 

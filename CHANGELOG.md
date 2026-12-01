@@ -2,6 +2,10 @@
 
 What's new in Search by Code Owner.
 
+## 0.2.7 — 2026-12-01
+
+- Improve accessibility
+
 ## 0.2.6 — 2026-11-25
 
 - Add more tests, fix corner cases
