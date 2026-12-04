@@ -350,7 +350,8 @@ body {
 	white-space: nowrap;
 }
 
-.team-icon {
+.team-icon,
+.user-icon {
 	width: 12px;
 	height: 12px;
 	flex: 0 0 auto;
