@@ -232,6 +232,8 @@
     "pretest": "pnpm run compile && pnpm run lint",
     "test": "NODE_PATH=out/test/mocks node --test out/test/**/*.test.js",
     "lint": "oxlint src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src",
     "mcp": "node ./out/mcpServer.js",
     "package": "rm -rf out && vsce package --no-dependencies",
     "publish:marketplace": "vsce publish",
@@ -245,6 +247,7 @@
     "esbuild": "^0.28.2",
     "knip": "^6.49.0",
     "ovsx": "^1.4.0",
+    "oxfmt": "^0.80.0",
     "oxlint": "^1.94.0",
     "typescript": "^7.0.2",
     "zod": "^4.6.7"

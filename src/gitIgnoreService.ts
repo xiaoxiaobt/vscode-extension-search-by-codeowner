@@ -40,12 +40,12 @@ export class GitIgnoreService {
     return (vscode.workspace.workspaceFolders ?? []).map(
       (folder) => folder.uri.fsPath,
     );
-  }
+  };
 
   private async parseGitIgnoreFile(filePath: string): Promise<void> {
     try {
       const document = await vscode.workspace.openTextDocument(
-        vscode.Uri.file(filePath)
+        vscode.Uri.file(filePath),
       );
       const content = document.getText();
       this.parseGitIgnoreContent(content);

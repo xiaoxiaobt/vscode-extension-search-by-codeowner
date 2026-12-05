@@ -18,7 +18,7 @@ export class CodeOwnerSearchProvider implements vscode.WebviewViewProvider {
     private readonly _codeOwnerService: CodeOwnerService,
     private readonly _gitIgnoreService: GitIgnoreService,
     private readonly _profileEnrichmentService: ProfileEnrichmentService,
-  ) { }
+  ) {}
 
   public resolveWebviewView(
     webviewView: vscode.WebviewView,
@@ -189,9 +189,9 @@ export class CodeOwnerSearchProvider implements vscode.WebviewViewProvider {
       owner,
       ...(profile
         ? {
-          username: profile.username,
-          ...(profile.name ? { displayName: profile.name } : {}),
-        }
+            username: profile.username,
+            ...(profile.name ? { displayName: profile.name } : {}),
+          }
         : {}),
     };
   }

@@ -442,7 +442,9 @@ export class CodeOwnerService {
       const earlierBase = earlierPattern.replace(/\/?\*.*$/, "");
       const laterBase = laterPattern.replace(/\/?\*.*$/, "");
 
-      const earlierDir = earlierBase.endsWith("/") ? earlierBase : earlierBase + "/";
+      const earlierDir = earlierBase.endsWith("/")
+        ? earlierBase
+        : earlierBase + "/";
       if (
         laterBase.startsWith(earlierDir) ||
         laterPattern.startsWith(earlierDir)

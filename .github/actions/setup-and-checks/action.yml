@@ -1,5 +1,5 @@
 name: 'Setup and Checks'
-description: 'Sets up pnpm and Node.js, runs lint and typecheck, and detects version bumps'
+description: 'Sets up pnpm and Node.js, runs formatting, lint, and typecheck, and detects version bumps'
 
 outputs:
   bumped:
@@ -27,6 +27,10 @@ runs:
     - name: Lint
       shell: bash
       run: pnpm run lint
+
+    - name: Format check
+      shell: bash
+      run: pnpm run format:check
 
     - name: Typecheck
       shell: bash

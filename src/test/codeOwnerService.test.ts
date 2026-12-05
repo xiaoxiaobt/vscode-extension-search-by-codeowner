@@ -11,14 +11,21 @@ describe("CodeOwnerService - End-to-End Search Pattern Resolution", () => {
       `);
 
       const owners = service.getAllOwners();
-      assert.deepEqual(owners, ["@alice", "@bob", "@org/backend-team", "dev@company.com"]);
+      assert.deepEqual(owners, [
+        "@alice",
+        "@bob",
+        "@org/backend-team",
+        "dev@company.com",
+      ]);
 
       for (const owner of owners) {
         const patterns = service.getFilePatternsForOwner(owner);
         assert.deepEqual(patterns.includePatterns, ["*"]);
         assert.deepEqual(patterns.excludePatterns, []);
 
-        const vscodeIncludes = service.generateIncludePatterns(patterns.includePatterns);
+        const vscodeIncludes = service.generateIncludePatterns(
+          patterns.includePatterns,
+        );
         assert.deepEqual(vscodeIncludes, ["**/*"]);
       }
     });
@@ -32,10 +39,16 @@ describe("CodeOwnerService - End-to-End Search Pattern Resolution", () => {
       `);
 
       const alicePatterns = service.getFilePatternsForOwner("@alice");
-      assert.deepEqual(alicePatterns.includePatterns.sort(), ["*.ts", "/src/"].sort());
+      assert.deepEqual(
+        alicePatterns.includePatterns.sort(),
+        ["*.ts", "/src/"].sort(),
+      );
 
       const bobPatterns = service.getFilePatternsForOwner("@bob");
-      assert.deepEqual(bobPatterns.includePatterns.sort(), ["/docs/", "/src/"].sort());
+      assert.deepEqual(
+        bobPatterns.includePatterns.sort(),
+        ["/docs/", "/src/"].sort(),
+      );
 
       const charliePatterns = service.getFilePatternsForOwner("@charlie");
       assert.deepEqual(charliePatterns.includePatterns, ["*.ts"]);
@@ -60,8 +73,14 @@ describe("CodeOwnerService - End-to-End Search Pattern Resolution", () => {
 
       const owners = service.getAllOwners();
       assert.deepEqual(owners, ["@alice", "@bob"]);
-      assert.deepEqual(service.getFilePatternsForOwner("@alice").includePatterns, ["/src/"]);
-      assert.deepEqual(service.getFilePatternsForOwner("@bob").includePatterns, ["/src/"]);
+      assert.deepEqual(
+        service.getFilePatternsForOwner("@alice").includePatterns,
+        ["/src/"],
+      );
+      assert.deepEqual(
+        service.getFilePatternsForOwner("@bob").includePatterns,
+        ["/src/"],
+      );
     });
   });
 
@@ -77,8 +96,14 @@ describe("CodeOwnerService - End-to-End Search Pattern Resolution", () => {
       const globalPatterns = service.getFilePatternsForOwner("@global-owner");
       assert.deepEqual(globalPatterns.includePatterns, ["*"]);
       // Global owner must exclude rules claimed by specific owners
-      assert.ok(globalPatterns.excludePatterns.includes("/src/"), "global must exclude /src/");
-      assert.ok(globalPatterns.excludePatterns.includes("*.ts"), "global must exclude *.ts");
+      assert.ok(
+        globalPatterns.excludePatterns.includes("/src/"),
+        "global must exclude /src/",
+      );
+      assert.ok(
+        globalPatterns.excludePatterns.includes("*.ts"),
+        "global must exclude *.ts",
+      );
 
       const alicePatterns = service.getFilePatternsForOwner("@alice");
       assert.deepEqual(alicePatterns.includePatterns, ["/src/"]);
@@ -99,7 +124,8 @@ describe("CodeOwnerService - End-to-End Search Pattern Resolution", () => {
       const alicePatterns = service.getFilePatternsForOwner("@alice");
       // @alice was completely overwritten for /src/ by @bob
       assert.ok(
-        alicePatterns.includePatterns.length === 0 || alicePatterns.excludePatterns.includes("/src/"),
+        alicePatterns.includePatterns.length === 0 ||
+          alicePatterns.excludePatterns.includes("/src/"),
         "@alice should not retain unexcluded ownership of /src/",
       );
     });
@@ -205,7 +231,10 @@ describe("CodeOwnerService - End-to-End Search Pattern Resolution", () => {
       `);
 
       const alice = service.getFilePatternsForOwner("@alice");
-      assert.deepEqual(alice.includePatterns.sort(), ["/src/", "/src/components/"].sort());
+      assert.deepEqual(
+        alice.includePatterns.sort(),
+        ["/src/", "/src/components/"].sort(),
+      );
       assert.deepEqual(alice.excludePatterns, []);
     });
 
@@ -217,7 +246,10 @@ describe("CodeOwnerService - End-to-End Search Pattern Resolution", () => {
       `);
 
       const alice = service.getFilePatternsForOwner("@alice");
-      assert.deepEqual(alice.includePatterns.sort(), ["/src/", "/src/utils/"].sort());
+      assert.deepEqual(
+        alice.includePatterns.sort(),
+        ["/src/", "/src/utils/"].sort(),
+      );
       assert.deepEqual(alice.excludePatterns, []);
 
       const bob = service.getFilePatternsForOwner("@bob");
@@ -234,7 +266,10 @@ describe("CodeOwnerService - End-to-End Search Pattern Resolution", () => {
       `);
 
       const alice = service.getFilePatternsForOwner("@alice");
-      assert.deepEqual(alice.includePatterns.sort(), ["/dir/", "/dir/sub/file.txt"].sort());
+      assert.deepEqual(
+        alice.includePatterns.sort(),
+        ["/dir/", "/dir/sub/file.txt"].sort(),
+      );
       assert.deepEqual(alice.excludePatterns, ["/dir/sub/"]);
 
       const bob = service.getFilePatternsForOwner("@bob");
@@ -253,7 +288,10 @@ describe("CodeOwnerService - End-to-End Search Pattern Resolution", () => {
 
       const alice = service.getFilePatternsForOwner("@alice");
       assert.deepEqual(alice.includePatterns, ["*"]);
-      assert.ok(alice.excludePatterns.includes("/docs/"), "alice should exclude unowned /docs/");
+      assert.ok(
+        alice.excludePatterns.includes("/docs/"),
+        "alice should exclude unowned /docs/",
+      );
 
       const unowned = service.getFilePatternsForOwner("Unowned");
       assert.deepEqual(unowned.includePatterns, ["/docs/"]);
@@ -279,7 +317,10 @@ describe("CodeOwnerService - End-to-End Search Pattern Resolution", () => {
 
       const unowned = service.getFilePatternsForOwner("Unowned");
       assert.deepEqual(unowned.includePatterns, ["**/*"]);
-      assert.deepEqual(unowned.excludePatterns.sort(), ["/docs/", "/src/"].sort());
+      assert.deepEqual(
+        unowned.excludePatterns.sort(),
+        ["/docs/", "/src/"].sort(),
+      );
     });
 
     it("handles 'Owned by all' query", () => {
@@ -291,7 +332,10 @@ describe("CodeOwnerService - End-to-End Search Pattern Resolution", () => {
       `);
 
       const allOwned = service.getFilePatternsForOwner("Owned by all");
-      assert.deepEqual(allOwned.includePatterns.sort(), ["/docs/", "/src/"].sort());
+      assert.deepEqual(
+        allOwned.includePatterns.sort(),
+        ["/docs/", "/src/"].sort(),
+      );
       assert.deepEqual(allOwned.excludePatterns, ["/unowned/"]);
     });
 
@@ -317,7 +361,10 @@ describe("CodeOwnerService - End-to-End Search Pattern Resolution", () => {
       `);
 
       assert.deepEqual(service.getAllOwners(), ["@alice"]);
-      assert.deepEqual(service.getFilePatternsForOwner("@alice").includePatterns, ["/src/"]);
+      assert.deepEqual(
+        service.getFilePatternsForOwner("@alice").includePatterns,
+        ["/src/"],
+      );
     });
 
     it("ignores inline comments so @mentions in comments are not parsed as owners", () => {
@@ -359,7 +406,9 @@ describe("CodeOwnerService - End-to-End Search Pattern Resolution", () => {
       `);
 
       assert.deepEqual(service.getMatchingOwners("core"), ["@org/Core-Team"]);
-      assert.deepEqual(service.getMatchingOwners("FRONTEND"), ["@Frontend-Lead"]);
+      assert.deepEqual(service.getMatchingOwners("FRONTEND"), [
+        "@Frontend-Lead",
+      ]);
       assert.deepEqual(service.getMatchingOwners("team"), ["@org/Core-Team"]);
       assert.deepEqual(service.getMatchingOwners(""), []);
     });

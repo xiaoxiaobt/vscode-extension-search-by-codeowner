@@ -18,7 +18,8 @@ export const workspace = {
     getText: () => "",
     uri,
   }),
-  getWorkspaceFolder: (_uri: { fsPath: string }) => undefined as MockWorkspaceFolder | undefined,
+  getWorkspaceFolder: (_uri: { fsPath: string }) =>
+    undefined as MockWorkspaceFolder | undefined,
 };
 
 export const Uri = {

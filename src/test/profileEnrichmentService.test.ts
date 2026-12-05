@@ -43,8 +43,7 @@ test("enrichment skips teams and reuses terminal cache entries", async () => {
   const provider: PublicProfileProvider = {
     id: "github.com",
     host: "github.com",
-    getUsername: (owner) =>
-      /^@[a-z]+$/i.test(owner) ? owner.slice(1) : null,
+    getUsername: (owner) => (/^@[a-z]+$/i.test(owner) ? owner.slice(1) : null),
     fetchProfile: async (username) => {
       requested.push(username);
       return {
@@ -70,16 +69,8 @@ test("enrichment skips teams and reuses terminal cache entries", async () => {
     latest = new Map(profiles);
   };
 
-  await service.enrich(
-    ["@example", "@org/team"],
-    "/repo/CODEOWNERS",
-    update,
-  );
-  await service.enrich(
-    ["@example", "@org/team"],
-    "/repo/CODEOWNERS",
-    update,
-  );
+  await service.enrich(["@example", "@org/team"], "/repo/CODEOWNERS", update);
+  await service.enrich(["@example", "@org/team"], "/repo/CODEOWNERS", update);
 
   assert.deepEqual(requested, ["example"]);
   assert.equal(latest.get("@example")?.name, "Example Person");
@@ -105,11 +96,7 @@ test("enrichment stops scheduling requests after a rate limit", async () => {
     1,
   );
 
-  await service.enrich(
-    ["@one", "@two"],
-    "/repo/CODEOWNERS",
-    () => undefined,
-  );
+  await service.enrich(["@one", "@two"], "/repo/CODEOWNERS", () => undefined);
   assert.deepEqual(requested, ["one"]);
 });
 

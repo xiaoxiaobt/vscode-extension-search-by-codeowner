@@ -82,13 +82,10 @@ test("RepositoryService falls back to origin without an upstream", async () => {
     throw new Error("Unexpected command");
   });
 
-  assert.deepEqual(
-    await service.resolveForFile("/repo/.github/CODEOWNERS"),
-    {
-      rootPath: "/repo",
-      host: "github.com",
-      remoteName: "origin",
-      remoteUrl: "git@github.com:example/project.git",
-    },
-  );
+  assert.deepEqual(await service.resolveForFile("/repo/.github/CODEOWNERS"), {
+    rootPath: "/repo",
+    host: "github.com",
+    remoteName: "origin",
+    remoteUrl: "git@github.com:example/project.git",
+  });
 });

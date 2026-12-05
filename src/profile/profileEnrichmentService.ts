@@ -206,9 +206,7 @@ function publishProfiles(
     const existing = displayProfiles.get(owner);
     displayProfiles.set(
       owner,
-      existing
-        ? { ...existing, name: overrideProfile.name }
-        : overrideProfile,
+      existing ? { ...existing, name: overrideProfile.name } : overrideProfile,
     );
   }
   onUpdate(displayProfiles);
