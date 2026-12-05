@@ -1,6 +1,7 @@
 packages:
-  - '.'
+  - "."
 allowBuilds:
-  '@vscode/vsce-sign': true
+  "@vscode/vsce-sign": true
   esbuild: true
   keytar: true
+minimumReleaseAge: 10080
