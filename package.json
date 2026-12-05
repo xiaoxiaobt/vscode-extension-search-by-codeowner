@@ -193,7 +193,7 @@
     "configuration": {
       "title": "Search by Code Owner",
       "properties": {
-        "searchByCodeOwner.fetchGitHubUserInfo": {
+        "codeOwner.fetchGitHubUserInfo": {
           "type": "boolean",
           "default": false,
           "scope": "resource",
@@ -210,7 +210,7 @@
             "type": "string"
           },
           "description": "Override display names for code owners using vcs-provider/username keys.",
-          "markdownDescription": "Map `vcs-provider/username` keys (for example, `github/octocat`) to custom display names (for example, `The Octocat`). Overrides take precedence over fetched GitHub profiles and local Git commit fallbacks, and apply even when `searchByCodeOwner.fetchGitHubUserInfo` is disabled."
+          "markdownDescription": "Map `vcs-provider/username` keys (for example, `github/octocat`) to custom display names (for example, `The Octocat`). Overrides take precedence over fetched GitHub profiles and local Git commit fallbacks, and apply even when `codeOwner.fetchGitHubUserInfo` is disabled."
         },
         "codeOwner.mcp.autoRegister": {
           "type": "boolean",
@@ -239,11 +239,11 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/vscode": "^1.103.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
-    "knip": "^6.38.0",
+    "knip": "^6.49.0",
     "ovsx": "^1.4.0",
     "oxlint": "^1.94.0",
     "typescript": "^7.0.2",

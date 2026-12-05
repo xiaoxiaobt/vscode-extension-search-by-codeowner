@@ -2,7 +2,7 @@
 
 ## Goal
 
-Add an optional `codeOwner.profileOverrides` setting (`Record<string, string>`) where keys use the format `vcs-provider/username` (for example, `github/userName1`) and values are display names (for example, `First Last`). Overrides take precedence over fetched GitHub profile names and local Git commit fallbacks, and apply even when `searchByCodeOwner.fetchGitHubUserInfo` is disabled.
+Add an optional `codeOwner.profileOverrides` setting (`Record<string, string>`) where keys use the format `vcs-provider/username` (for example, `github/userName1`) and values are display names (for example, `First Last`). Overrides take precedence over fetched GitHub profile names and local Git commit fallbacks, and apply even when `codeOwner.fetchGitHubUserInfo` is disabled.
 
 ## Requirements
 
@@ -20,9 +20,9 @@ Add an optional `codeOwner.profileOverrides` setting (`Record<string, string>`) 
 
 3. **Enrichment precedence & network behavior**
    - Precedence: `codeOwner.profileOverrides` > GitHub API `profile.name` > `CommitIdentityService` email-to-name fallback.
-   - Apply overrides even when `searchByCodeOwner.fetchGitHubUserInfo` is `false` (no network requests or `git log` lookups).
+   - Apply overrides even when `codeOwner.fetchGitHubUserInfo` is `false` (no network requests or `git log` lookups).
    - Apply overrides even when the repository host has no remote API provider (such as GitLab, Bitbucket, Gitea, or GitHub Enterprise).
-   - When `searchByCodeOwner.fetchGitHubUserInfo` is `true`, skip GitHub API requests for owners that already have a matching override.
+   - When `codeOwner.fetchGitHubUserInfo` is `true`, skip GitHub API requests for owners that already have a matching override.
 
 4. **Verification & docs**
    - Add unit tests for override parsing, host/provider matching, precedence, and disabled remote fetching.

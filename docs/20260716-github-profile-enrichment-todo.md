@@ -2,7 +2,7 @@
 
 ## 1. Add the opt-in VS Code setting
 
-- Add `searchByCodeOwner.fetchGitHubUserInfo` as a boolean setting with a default of `false`.
+- Add `codeOwner.fetchGitHubUserInfo` as a boolean setting with a default of `false`.
 - Support user, workspace, and workspace-folder configuration.
 - Explain that enabling it sends unauthenticated requests to GitHub and persistently caches public profile information.
 - When disabled, do not fetch or display cached profile information.

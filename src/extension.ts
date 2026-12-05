@@ -60,7 +60,7 @@ export const activate = (context: ExtensionContext) => {
     }),
     workspace.onDidChangeConfiguration((event) => {
       if (
-        event.affectsConfiguration("searchByCodeOwner.fetchGitHubUserInfo") ||
+        event.affectsConfiguration("codeOwner.fetchGitHubUserInfo") ||
         event.affectsConfiguration("codeOwner.profileOverrides")
       ) {
         searchProvider.updateProfileEnrichment();
