@@ -16,6 +16,7 @@ webpack.config.js
 .npmrc
 .gitignore
 .oxlintrc.json
+.oxfmtrc.json
 mise.toml
 pnpm-workspace.yaml
 pnpm-lock.yaml
