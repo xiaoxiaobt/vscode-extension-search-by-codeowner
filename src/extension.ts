@@ -59,7 +59,10 @@ export const activate = (context: ExtensionContext) => {
       searchProvider.updateActiveFileInfo();
     }),
     workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("searchByCodeOwner.fetchGitHubUserInfo")) {
+      if (
+        event.affectsConfiguration("searchByCodeOwner.fetchGitHubUserInfo") ||
+        event.affectsConfiguration("codeOwner.profileOverrides")
+      ) {
         searchProvider.updateProfileEnrichment();
       }
     }),

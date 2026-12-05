@@ -3,6 +3,7 @@ import type { CodeOwnerService } from "./codeOwnerService";
 import type { GitIgnoreService } from "./gitIgnoreService";
 import { rewritePatternsForWorkspaceFolders } from "./workspaceSupport";
 import type { ProfileEnrichmentService } from "./profile/profileEnrichmentService";
+import { parseProfileOverrides } from "./profile/profileOverrides";
 import type { OwnerDisplayInfo, PublicProfile } from "./profile/types";
 
 export class CodeOwnerSearchProvider implements vscode.WebviewViewProvider {
@@ -204,8 +205,13 @@ export class CodeOwnerSearchProvider implements vscode.WebviewViewProvider {
     const enabled = vscode.workspace
       .getConfiguration("searchByCodeOwner", resource)
       .get<boolean>("fetchGitHubUserInfo", false);
+    const overrides = parseProfileOverrides(
+      vscode.workspace
+        .getConfiguration("codeOwner", resource)
+        .get<Record<string, unknown>>("profileOverrides"),
+    );
 
-    if (!enabled || !codeOwnersFilePath) {
+    if ((!enabled && overrides.length === 0) || !codeOwnersFilePath) {
       this._profiles = new Map();
       this._sendCodeOwners();
       this._sendActiveFileInfo();
@@ -225,6 +231,7 @@ export class CodeOwnerSearchProvider implements vscode.WebviewViewProvider {
           this._sendActiveFileInfo();
         },
         () => generation === this._profileGeneration,
+        { fetchRemoteProfiles: enabled, overrides },
       );
     } catch {
       // Profile enrichment is optional and must never interrupt CODEOWNERS use.

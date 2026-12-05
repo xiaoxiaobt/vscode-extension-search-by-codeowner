@@ -3,6 +3,8 @@ import type {
   CommitIdentityService,
 } from "./commitIdentityService";
 import type { ProfileCache } from "./profileCache";
+import type { ProfileOverrideEntry } from "./profileOverrides";
+import { resolveOverrideName } from "./profileOverrides";
 import type { PublicProfileProvider } from "./publicProfileProvider";
 import type { RepositoryService } from "./repositoryService";
 import type { PublicProfile } from "./types";
@@ -10,6 +12,11 @@ import type { PublicProfile } from "./types";
 export type ProfileUpdateHandler = (
   profiles: ReadonlyMap<string, PublicProfile>,
 ) => void;
+
+export interface ProfileEnrichmentOptions {
+  fetchRemoteProfiles?: boolean;
+  overrides?: readonly ProfileOverrideEntry[];
+}
 
 interface EligibleOwner {
   username: string;
@@ -31,6 +38,7 @@ export class ProfileEnrichmentService {
     codeOwnersFilePath: string,
     onUpdate: ProfileUpdateHandler,
     shouldContinue: () => boolean = () => true,
+    options: ProfileEnrichmentOptions = {},
   ): Promise<void> {
     const repository =
       await this.repositoryService.resolveForFile(codeOwnersFilePath);
@@ -39,23 +47,34 @@ export class ProfileEnrichmentService {
       return;
     }
 
-    const provider = this.providers.find(
-      (candidate) => candidate.host === repository.host,
+    const overrides = options.overrides ?? [];
+    const overrideProfiles = buildOverrideProfiles(
+      owners,
+      overrides,
+      repository.host,
     );
+    const fetchRemoteProfiles = options.fetchRemoteProfiles ?? true;
+    const provider = fetchRemoteProfiles
+      ? this.providers.find((candidate) => candidate.host === repository.host)
+      : undefined;
     if (!provider) {
-      onUpdate(new Map());
+      onUpdate(overrideProfiles);
       return;
     }
 
     const eligibleOwners = uniqueEligibleOwners(owners, provider);
     if (eligibleOwners.length === 0) {
-      onUpdate(new Map());
+      onUpdate(overrideProfiles);
       return;
     }
     const profiles = new Map<string, PublicProfile>();
     const missing: EligibleOwner[] = [];
 
     for (const owner of eligibleOwners) {
+      if (owner.owners.every((rawOwner) => overrideProfiles.has(rawOwner))) {
+        continue;
+      }
+
       const cached = this.cache.get(provider.id, owner.username);
       if (!cached) {
         missing.push(owner);
@@ -64,11 +83,23 @@ export class ProfileEnrichmentService {
       }
     }
 
-    publishProfiles(profiles, eligibleOwners, emptyCommitIdentities, onUpdate);
+    publishProfiles(
+      profiles,
+      eligibleOwners,
+      emptyCommitIdentities,
+      overrideProfiles,
+      onUpdate,
+    );
     const commitIdentities = await this.commitIdentityService.load(
       repository.rootPath,
     );
-    publishProfiles(profiles, eligibleOwners, commitIdentities, onUpdate);
+    publishProfiles(
+      profiles,
+      eligibleOwners,
+      commitIdentities,
+      overrideProfiles,
+      onUpdate,
+    );
 
     let nextIndex = 0;
     let rateLimited = false;
@@ -98,7 +129,13 @@ export class ProfileEnrichmentService {
           result.profile,
         );
         profiles.set(owner.normalizedUsername, result.profile);
-        publishProfiles(profiles, eligibleOwners, commitIdentities, onUpdate);
+        publishProfiles(
+          profiles,
+          eligibleOwners,
+          commitIdentities,
+          overrideProfiles,
+          onUpdate,
+        );
       }
     };
 
@@ -111,10 +148,41 @@ const emptyCommitIdentities: CommitIdentityLookup = {
   getName: () => null,
 };
 
+function buildOverrideProfiles(
+  owners: readonly string[],
+  overrides: readonly ProfileOverrideEntry[],
+  host: string,
+): Map<string, PublicProfile> {
+  const overrideProfiles = new Map<string, PublicProfile>();
+  if (overrides.length === 0) {
+    return overrideProfiles;
+  }
+
+  for (const owner of owners) {
+    if (overrideProfiles.has(owner)) {
+      continue;
+    }
+
+    const name = resolveOverrideName(overrides, host, owner);
+    if (!name) {
+      continue;
+    }
+
+    overrideProfiles.set(owner, {
+      username: owner.replace(/^@+/, ""),
+      name,
+      email: null,
+      avatarUrl: null,
+    });
+  }
+  return overrideProfiles;
+}
+
 function publishProfiles(
   profiles: ReadonlyMap<string, PublicProfile>,
   eligibleOwners: readonly EligibleOwner[],
   commitIdentities: CommitIdentityLookup,
+  overrideProfiles: ReadonlyMap<string, PublicProfile>,
   onUpdate: ProfileUpdateHandler,
 ): void {
   const displayProfiles = new Map<string, PublicProfile>();
@@ -133,6 +201,15 @@ function publishProfiles(
     for (const owner of eligibleOwner.owners) {
       displayProfiles.set(owner, displayProfile);
     }
+  }
+  for (const [owner, overrideProfile] of overrideProfiles) {
+    const existing = displayProfiles.get(owner);
+    displayProfiles.set(
+      owner,
+      existing
+        ? { ...existing, name: overrideProfile.name }
+        : overrideProfile,
+    );
   }
   onUpdate(displayProfiles);
 }

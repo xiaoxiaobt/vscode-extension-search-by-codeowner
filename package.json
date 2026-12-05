@@ -200,6 +200,18 @@
           "description": "Show public GitHub names for individual code owners.",
           "markdownDescription": "Fetch public names, emails, usernames, and avatar URLs for individual code owners from GitHub's public API. Requests are unauthenticated and are not associated with your VS Code GitHub account. Profile results are cached locally in extension storage."
         },
+        "codeOwner.profileOverrides": {
+          "type": "object",
+          "default": {
+            "github/octocat": "The Octocat"
+          },
+          "scope": "resource",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Override display names for code owners using vcs-provider/username keys.",
+          "markdownDescription": "Map `vcs-provider/username` keys (for example, `github/octocat`) to custom display names (for example, `The Octocat`). Overrides take precedence over fetched GitHub profiles and local Git commit fallbacks, and apply even when `searchByCodeOwner.fetchGitHubUserInfo` is disabled."
+        },
         "codeOwner.mcp.autoRegister": {
           "type": "boolean",
           "default": false,

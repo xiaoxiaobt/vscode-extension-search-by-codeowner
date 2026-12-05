@@ -3,6 +3,7 @@ import test from "node:test";
 import { CommitIdentityService } from "../profile/commitIdentityService";
 import { ProfileCache } from "../profile/profileCache";
 import { ProfileEnrichmentService } from "../profile/profileEnrichmentService";
+import { parseProfileOverrides } from "../profile/profileOverrides";
 import type { PublicProfileProvider } from "../profile/publicProfileProvider";
 import { RepositoryService } from "../profile/repositoryService";
 
@@ -151,4 +152,125 @@ test("empty successful and not-found responses are terminal cache entries", asyn
   }
 
   assert.deepEqual(requested, ["empty", "missing"]);
+});
+
+test("overrides take precedence and skip remote fetches", async () => {
+  const requested: string[] = [];
+  const provider: PublicProfileProvider = {
+    id: "github.com",
+    host: "github.com",
+    getUsername: (owner) => owner.slice(1),
+    fetchProfile: async (username) => {
+      requested.push(username);
+      return {
+        status: "found",
+        profile: {
+          username,
+          name: `API ${username}`,
+          email: null,
+          avatarUrl: null,
+        },
+      };
+    },
+  };
+  const service = new ProfileEnrichmentService(
+    new ProfileCache(new MemoryState()),
+    repositoryService(),
+    [provider],
+    new CommitIdentityService(async () => ""),
+    1,
+  );
+  let latest = new Map<string, { username: string; name: string | null }>();
+  const overrides = parseProfileOverrides({
+    "github/userName1": "First Last",
+  });
+
+  await service.enrich(
+    ["@userName1", "@otherUser"],
+    "/repo/CODEOWNERS",
+    (profiles) => {
+      latest = new Map(profiles);
+    },
+    () => true,
+    { fetchRemoteProfiles: true, overrides },
+  );
+
+  assert.deepEqual(requested, ["otherUser"]);
+  assert.equal(latest.get("@userName1")?.name, "First Last");
+  assert.equal(latest.get("@otherUser")?.name, "API otherUser");
+});
+
+test("overrides apply when remote fetching is disabled or host has no provider", async () => {
+  const requested: string[] = [];
+  const provider: PublicProfileProvider = {
+    id: "github.com",
+    host: "github.com",
+    getUsername: (owner) => owner.slice(1),
+    fetchProfile: async (username) => {
+      requested.push(username);
+      return { status: "notFound" };
+    },
+  };
+  const gitlabRepo = new RepositoryService(async (_cwd, args) => {
+    if (args[0] === "rev-parse") {
+      return "/repo";
+    }
+    if (args[0] === "symbolic-ref") {
+      return "main";
+    }
+    if (args[0] === "config") {
+      return "origin";
+    }
+    if (args[0] === "remote") {
+      return "https://gitlab.com/o/r.git";
+    }
+    throw new Error("Unexpected Git command");
+  });
+
+  const githubService = new ProfileEnrichmentService(
+    new ProfileCache(new MemoryState()),
+    repositoryService(),
+    [provider],
+    new CommitIdentityService(async () => ""),
+    1,
+  );
+  const gitlabService = new ProfileEnrichmentService(
+    new ProfileCache(new MemoryState()),
+    gitlabRepo,
+    [provider],
+    new CommitIdentityService(async () => ""),
+    1,
+  );
+
+  let githubLatest = new Map<string, { name: string | null }>();
+  await githubService.enrich(
+    ["@userName1"],
+    "/repo/CODEOWNERS",
+    (profiles) => {
+      githubLatest = new Map(profiles);
+    },
+    () => true,
+    {
+      fetchRemoteProfiles: false,
+      overrides: parseProfileOverrides({ "github/userName1": "First Last" }),
+    },
+  );
+
+  let gitlabLatest = new Map<string, { name: string | null }>();
+  await gitlabService.enrich(
+    ["@alice"],
+    "/repo/CODEOWNERS",
+    (profiles) => {
+      gitlabLatest = new Map(profiles);
+    },
+    () => true,
+    {
+      fetchRemoteProfiles: true,
+      overrides: parseProfileOverrides({ "gitlab/alice": "Alice Smith" }),
+    },
+  );
+
+  assert.deepEqual(requested, []);
+  assert.equal(githubLatest.get("@userName1")?.name, "First Last");
+  assert.equal(gitlabLatest.get("@alice")?.name, "Alice Smith");
 });
