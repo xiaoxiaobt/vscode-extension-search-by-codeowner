@@ -41,7 +41,7 @@ test("GitHub provider requests public data without authorization", async () => {
     },
   });
   assert.equal(requestHeaders?.get("Authorization"), null);
-  assert.equal(requestHeaders?.get("X-GitHub-Api-Version"), "2022-11-28");
+  assert.equal(requestHeaders?.get("X-GitHub-Api-Version"), "2026-03-10");
 });
 
 test("GitHub provider does not retain organization profile data", async () => {

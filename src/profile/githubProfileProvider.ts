@@ -30,7 +30,7 @@ export class GitHubProfileProvider implements PublicProfileProvider {
     try {
       const headers = new Headers();
       headers.set("Accept", "application/vnd.github+json");
-      headers.set("X-GitHub-Api-Version", "2022-11-28");
+      headers.set("X-GitHub-Api-Version", "2026-03-10");
       headers.set("User-Agent", "search-by-code-owner-vscode-extension");
       const response = await this.request(
         `https://api.github.com/users/${encodeURIComponent(username)}`,
