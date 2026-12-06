@@ -14,9 +14,9 @@ const providerDefaultHosts: Readonly<Record<string, string>> = {
 /**
  * Parses `codeOwner.profileOverrides` entries keyed by `vcs-provider/username`.
  */
-export function parseProfileOverrides(
+export const parseProfileOverrides = (
   raw: Readonly<Record<string, unknown>> | undefined,
-): ProfileOverrideEntry[] {
+): ProfileOverrideEntry[] => {
   if (!raw || typeof raw !== "object") {
     return [];
   }
@@ -46,16 +46,16 @@ export function parseProfileOverrides(
     entries.push({ provider, username, name });
   }
   return entries;
-}
+};
 
 /**
  * Resolves a configured display name override for a CODEOWNERS owner on a repository host.
  */
-export function resolveOverrideName(
+export const resolveOverrideName = (
   overrides: readonly ProfileOverrideEntry[],
   host: string,
   owner: string,
-): string | null {
+): string | null => {
   const normalizedHost = host.trim().toLowerCase();
   const normalizedOwner = normalizeUsername(owner);
   if (!normalizedHost || !normalizedOwner) {
@@ -72,13 +72,13 @@ export function resolveOverrideName(
     }
   }
   return matched;
-}
+};
 
-function normalizeUsername(value: string): string {
+const normalizeUsername = (value: string): string => {
   return value.trim().replace(/^@+/, "").toLowerCase();
-}
+};
 
-function matchesProviderHost(provider: string, host: string): boolean {
+const matchesProviderHost = (provider: string, host: string): boolean => {
   if (provider === host) {
     return true;
   }
@@ -92,4 +92,4 @@ function matchesProviderHost(provider: string, host: string): boolean {
     Object.hasOwn(providerDefaultHosts, provider) &&
     host.startsWith(`${provider}.`)
   );
-}
+};

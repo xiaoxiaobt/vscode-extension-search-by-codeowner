@@ -37,7 +37,7 @@ export class CommitIdentityService {
   }
 }
 
-export function parseCommitIdentities(output: string): CommitIdentityLookup {
+export const parseCommitIdentities = (output: string): CommitIdentityLookup => {
   const namesByEmail = new Map<string, Map<string, string>>();
   for (const line of output.split("\n")) {
     const separatorIndex = line.indexOf("\0");
@@ -56,8 +56,8 @@ export function parseCommitIdentities(output: string): CommitIdentityLookup {
     namesByEmail.set(email, names);
   }
   return new EmailNameIndex(namesByEmail);
-}
+};
 
-function normalizeEmail(email: string): string {
+const normalizeEmail = (email: string): string => {
   return email.trim().toLowerCase();
-}
+};

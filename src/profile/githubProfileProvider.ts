@@ -66,6 +66,6 @@ export class GitHubProfileProvider implements PublicProfileProvider {
   }
 }
 
-function stringValue(value: unknown): string | null {
+const stringValue = (value: unknown): string | null => {
   return typeof value === "string" && value.trim() ? value.trim() : null;
-}
+};

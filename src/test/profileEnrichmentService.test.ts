@@ -20,7 +20,7 @@ class MemoryState {
   }
 }
 
-function repositoryService(): RepositoryService {
+const repositoryService = (): RepositoryService => {
   return new RepositoryService(async (_cwd, args) => {
     if (args[0] === "rev-parse") {
       return "/repo";
@@ -36,7 +36,7 @@ function repositoryService(): RepositoryService {
     }
     throw new Error("Unexpected Git command");
   });
-}
+};
 
 test("enrichment skips teams and reuses terminal cache entries", async () => {
   const requested: string[] = [];

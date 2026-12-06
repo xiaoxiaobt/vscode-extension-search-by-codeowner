@@ -20,6 +20,7 @@ webpack.config.js
 mise.toml
 pnpm-workspace.yaml
 pnpm-lock.yaml
+AGENTS.md
 
 # Ignore source files if you're bundling
 src/

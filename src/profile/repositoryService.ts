@@ -61,7 +61,7 @@ export class RepositoryService {
   }
 }
 
-export function parseRemoteHost(remoteUrl: string): string | null {
+export const parseRemoteHost = (remoteUrl: string): string | null => {
   const value = remoteUrl.trim();
   if (!value) {
     return null;
@@ -78,8 +78,8 @@ export function parseRemoteHost(remoteUrl: string): string | null {
     const match = /^(?:[^@/\s]+@)?([^:/\s]+):[^\s]+$/.exec(value);
     return match?.[1]?.toLowerCase() ?? null;
   }
-}
+};
 
-function clean(value: string): string {
+const clean = (value: string): string => {
   return value.trim();
-}
+};

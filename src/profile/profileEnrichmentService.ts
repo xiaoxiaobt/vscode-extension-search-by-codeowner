@@ -148,11 +148,11 @@ const emptyCommitIdentities: CommitIdentityLookup = {
   getName: () => null,
 };
 
-function buildOverrideProfiles(
+const buildOverrideProfiles = (
   owners: readonly string[],
   overrides: readonly ProfileOverrideEntry[],
   host: string,
-): Map<string, PublicProfile> {
+): Map<string, PublicProfile> => {
   const overrideProfiles = new Map<string, PublicProfile>();
   if (overrides.length === 0) {
     return overrideProfiles;
@@ -176,15 +176,15 @@ function buildOverrideProfiles(
     });
   }
   return overrideProfiles;
-}
+};
 
-function publishProfiles(
+const publishProfiles = (
   profiles: ReadonlyMap<string, PublicProfile>,
   eligibleOwners: readonly EligibleOwner[],
   commitIdentities: CommitIdentityLookup,
   overrideProfiles: ReadonlyMap<string, PublicProfile>,
   onUpdate: ProfileUpdateHandler,
-): void {
+): void => {
   const displayProfiles = new Map<string, PublicProfile>();
   for (const eligibleOwner of eligibleOwners) {
     const profile = profiles.get(eligibleOwner.normalizedUsername);
@@ -210,12 +210,12 @@ function publishProfiles(
     );
   }
   onUpdate(displayProfiles);
-}
+};
 
-function uniqueEligibleOwners(
+const uniqueEligibleOwners = (
   owners: readonly string[],
   provider: PublicProfileProvider,
-): EligibleOwner[] {
+): EligibleOwner[] => {
   const unique = new Map<string, EligibleOwner>();
   for (const owner of owners) {
     const username = provider.getUsername(owner);
@@ -236,4 +236,4 @@ function uniqueEligibleOwners(
     }
   }
   return [...unique.values()];
-}
+};

@@ -71,6 +71,6 @@ export class ProfileCache {
   }
 }
 
-function toRecordKey(providerId: string, username: string): string {
+const toRecordKey = (providerId: string, username: string): string => {
   return `${providerId}:${username.toLowerCase()}`;
-}
+};

@@ -1,6 +1,6 @@
 "use strict";
 // Search by Code Owner - Main TypeScript
-(function () {
+(() => {
     'use strict';
     // Get VSCode API
     const vscode = window.acquireVsCodeApi();
@@ -22,23 +22,23 @@
     let selectedOwner = '';
     let isDropdownOpen = false;
     let hideGitIgnoreFiles = true; // Default to true
-    function showBody() {
+    const showBody = () => {
         document.body.style.visibility = 'visible';
-    }
+    };
     // Initialize the interface
-    function initialize() {
+    const initialize = () => {
         setupEventListeners();
         requestActiveFileInfo();
         requestCodeOwners();
         updateButtonState(); // Set initial disabled state
-    }
+    };
     if (document.readyState === 'complete') {
         showBody();
     }
     else {
         window.addEventListener('load', showBody, { once: true });
     }
-    function setupEventListeners() {
+    const setupEventListeners = () => {
         // Search functionality
         searchByOwnerBtn?.addEventListener('click', searchByCodeOwner);
         // Reload functionality
@@ -53,8 +53,8 @@
         hideGitIgnoreToggle?.addEventListener('change', onHideGitIgnoreToggle);
         // Close dropdown when clicking outside
         document.addEventListener('click', onDocumentClick);
-    }
-    function onInputChange(event) {
+    };
+    const onInputChange = (event) => {
         const target = event.target;
         const query = target.value.toLowerCase();
         selectedOwner = target.value;
@@ -69,19 +69,19 @@
         updateDropdown();
         showDropdown();
         updateButtonState();
-    }
-    function onInputFocus() {
+    };
+    const onInputFocus = () => {
         filteredOwners = [...allOwners];
         updateDropdown();
         showDropdown();
-    }
-    function onInputBlur() {
+    };
+    const onInputBlur = () => {
         // Delay hiding to allow for dropdown clicks
         setTimeout(() => {
             hideDropdown();
         }, 150);
-    }
-    function onInputKeydown(event) {
+    };
+    const onInputKeydown = (event) => {
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
             showDropdown();
@@ -116,8 +116,8 @@
             hideDropdown();
             codeOwnerInput?.blur();
         }
-    }
-    function onDropdownToggle() {
+    };
+    const onDropdownToggle = () => {
         if (isDropdownOpen) {
             hideDropdown();
         }
@@ -127,15 +127,15 @@
             showDropdown();
             codeOwnerInput?.focus();
         }
-    }
-    function onDocumentClick(event) {
+    };
+    const onDocumentClick = (event) => {
         const target = event.target;
         const dropdown = document.querySelector('.searchable-dropdown');
         if (dropdown && !dropdown.contains(target)) {
             hideDropdown();
         }
-    }
-    function navigateDropdown(items, direction) {
+    };
+    const navigateDropdown = (items, direction) => {
         if (!items || items.length === 0)
             return;
         const currentSelected = codeOwnerDropdown?.querySelector('.dropdown-item.selected');
@@ -159,16 +159,16 @@
             }
             nextItem.scrollIntoView({ block: 'nearest' });
         }
-    }
-    function showDropdown() {
+    };
+    const showDropdown = () => {
         if (codeOwnerDropdown) {
             codeOwnerDropdown.classList.remove('hidden');
             isDropdownOpen = true;
             codeOwnerInput?.setAttribute('aria-expanded', 'true');
             dropdownToggle?.setAttribute('aria-expanded', 'true');
         }
-    }
-    function hideDropdown() {
+    };
+    const hideDropdown = () => {
         if (codeOwnerDropdown) {
             codeOwnerDropdown.classList.add('hidden');
             isDropdownOpen = false;
@@ -176,8 +176,8 @@
             codeOwnerInput?.removeAttribute('aria-activedescendant');
             dropdownToggle?.setAttribute('aria-expanded', 'false');
         }
-    }
-    function updateDropdown() {
+    };
+    const updateDropdown = () => {
         if (!codeOwnerDropdown)
             return;
         codeOwnerInput?.removeAttribute('aria-activedescendant');
@@ -200,9 +200,9 @@
                 }
             });
         });
-    }
+    };
 
-    function renderOwnerDropdownItem(ownerInfo, index) {
+    const renderOwnerDropdownItem = (ownerInfo, index) => {
         const optionId = `codeOwnerOption-${index}`;
         const owner = ownerInfo.owner;
         const specialLabel = formatSpecialOwnerLabel(owner);
@@ -232,15 +232,15 @@
                 <span class="dropdown-item-secondary-text">${escapeHtml(teamInfo.orgName)}</span>
             </div>
         </div>`;
-    }
+    };
 
-    function formatSpecialOwnerLabel(owner) {
+    const formatSpecialOwnerLabel = (owner) => {
         if (owner === 'Unowned') return 'Unowned';
         if (owner === 'Owned by all') return 'Owned by all';
         return null;
-    }
+    };
 
-    function parseTeamOwner(owner) {
+    const parseTeamOwner = (owner) => {
         // GitHub team owners commonly look like: @org-name/team-name
         const match = /^@([^/\s]+)\/([^/\s]+)$/.exec(owner);
         if (!match) return null;
@@ -248,21 +248,21 @@
             orgName: match[1],
             teamName: match[2],
         };
-    }
-    function selectOwner(owner) {
+    };
+    const selectOwner = (owner) => {
         selectedOwner = owner;
         if (codeOwnerInput) {
             codeOwnerInput.value = owner;
         }
         hideDropdown();
         updateButtonState();
-    }
-    function escapeHtml(text) {
+    };
+    const escapeHtml = (text) => {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
-    }
-    function updateButtonState() {
+    };
+    const updateButtonState = () => {
         if (!searchByOwnerBtn) return;
 
         const hasSelection = selectedOwner && selectedOwner.trim() !== '';
@@ -274,8 +274,8 @@
             searchByOwnerBtn.disabled = true;
             searchByOwnerBtn.classList.add('disabled');
         }
-    }
-    function searchByCodeOwner() {
+    };
+    const searchByCodeOwner = () => {
         if (!selectedOwner.trim()) {
             showError('Please select or enter a code owner');
             return;
@@ -289,44 +289,44 @@
             owner: selectedOwner.trim(),
             hideGitIgnoreFiles: hideGitIgnoreFiles
         });
-    }
-    function reloadCodeOwners() {
+    };
+    const reloadCodeOwners = () => {
         vscode.postMessage({
             type: 'reloadCodeOwners'
         });
-    }
-    function requestActiveFileInfo() {
+    };
+    const requestActiveFileInfo = () => {
         vscode.postMessage({
             type: 'getActiveFileInfo'
         });
-    }
-    function requestCodeOwners() {
+    };
+    const requestCodeOwners = () => {
         vscode.postMessage({
             type: 'getCodeOwners'
         });
-    }
-    function announceStatus(message) {
+    };
+    const announceStatus = (message) => {
         if (statusLiveRegion) {
             statusLiveRegion.textContent = message;
         }
-    }
-    function showError(message) {
+    };
+    const showError = (message) => {
         console.error('Code Owner Search:', message);
         announceStatus(message);
-    }
+    };
 
-    function onHideGitIgnoreToggle(event) {
+    const onHideGitIgnoreToggle = (event) => {
         hideGitIgnoreFiles = event.target.checked;
-    }
+    };
 
-    function addBadgeClickHandlers() {
+    const addBadgeClickHandlers = () => {
         const badges = fileCodeOwner?.querySelectorAll('.code-owner-badge.clickable');
         badges?.forEach(badge => {
             badge.addEventListener('click', onBadgeClick);
         });
-    }
+    };
 
-    function onBadgeClick(event) {
+    const onBadgeClick = (event) => {
         const badge = event.target;
         const owner = badge.getAttribute('data-owner');
 
@@ -346,8 +346,8 @@
             // Automatically apply the owner filters
             searchByCodeOwner();
         }
-    }
-    function updateActiveFileInfo(data) {
+    };
+    const updateActiveFileInfo = (data) => {
         if (!activeFileDisplay || !fileCodeOwner) {
             return;
         }
@@ -372,8 +372,8 @@
             // Hide the active file info section
             activeFileDisplay.classList.add('hidden');
         }
-    }
-    function updateCodeOwners(data) {
+    };
+    const updateCodeOwners = (data) => {
         hasCodeOwnersFile = data.hasCodeOwnersFile;
         allOwners = data.owners || [];
         filteredOwners = [...allOwners];
@@ -381,7 +381,7 @@
         if (hasCodeOwnersFile) {
             allOwners.unshift({ owner: 'Unowned' }, { owner: 'Owned by all' });
             filteredOwners = [...allOwners];
-        }
+        };
         updateDropdown();
         updateButtonState();
     }
