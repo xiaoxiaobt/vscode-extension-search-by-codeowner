@@ -36,8 +36,9 @@ export const activate = (context: ExtensionContext) => {
     registerMcpServer(context);
   }
 
+  const profileCache = new ProfileCache(context.globalState);
   const profileEnrichmentService = new ProfileEnrichmentService(
-    new ProfileCache(context.globalState),
+    profileCache,
     new RepositoryService(),
     [new GitHubProfileProvider()],
     new CommitIdentityService(),
@@ -68,6 +69,11 @@ export const activate = (context: ExtensionContext) => {
     }),
     commands.registerCommand("codeOwner.refresh", () => {
       searchProvider.refresh();
+    }),
+    commands.registerCommand("codeOwner.removeUsernameMapping", async () => {
+      await profileCache.clear();
+      searchProvider.updateProfileEnrichment();
+      window.showInformationMessage("Cleared cached username mappings.");
     }),
   );
 

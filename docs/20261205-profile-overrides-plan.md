@@ -27,3 +27,6 @@ Add an optional `codeOwner.profileOverrides` setting (`Record<string, string>`) 
 4. **Verification & docs**
    - Add unit tests for override parsing, host/provider matching, precedence, and disabled remote fetching.
    - Document `codeOwner.profileOverrides` in `README.md`.
+
+5. **Cache management command**
+   - Add a `Remove Username Mapping` (`codeOwner.removeUsernameMapping`) command under the `Search by Code Owner` category (with an icon) in `package.json` and `src/extension.ts` to clear cached username-to-name mappings stored in `ProfileCache` (`context.globalState`).

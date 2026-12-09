@@ -60,6 +60,12 @@
         "title": "Refresh",
         "category": "Search by Code Owner",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "codeOwner.removeUsernameMapping",
+        "title": "Remove Username Mapping",
+        "category": "Search by Code Owner",
+        "icon": "$(trash)"
       }
     ],
     "languageModelTools": [

@@ -59,6 +59,11 @@ export class ProfileCache {
     await this.persist();
   }
 
+  public async clear(): Promise<void> {
+    this.cache.records = {};
+    await this.persist();
+  }
+
   private persist(): Promise<void> {
     const snapshot: StoredCache = {
       version: 1,
